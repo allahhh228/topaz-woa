@@ -12,11 +12,11 @@ VOID BuildTopazEdid(BYTE* e)
     PAGED_CODE();
 
     static const BYTE header[8] = { 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00 };
-    const UINT hActive = 1080, hFp = 120, hSync = 28, hBp = 120;
-    const UINT vActive = 2400, vFp = 20, vSync = 2, vBp = 10;
+    const UINT hActive = 1080, hFp = 68, hSync = 4, hBp = 108;
+    const UINT vActive = 2340, vFp = 10, vSync = 4, vBp = 24;
     const UINT hBlank = hFp + hSync + hBp, vBlank = vFp + vSync + vBp;
     const UINT clk10k = (hActive + hBlank) * (vActive + vBlank) * 60 / 10000;  /* pixel clock, 10 kHz units */
-    const UINT wMm = 70, hMm = 155;
+    const UINT wMm = 74, hMm = 159;
     BYTE* d;
     UINT i, sum = 0;
 
