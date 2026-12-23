@@ -212,8 +212,6 @@ NTSTATUS TouchHwInit(PDEVICE_CONTEXT Ctx)
     UCHAR resp[128] = {0}, code = 0, rcode = 0;
     ULONG rlen = 0;
 
-    LogPrint("STEP 1: TlmmPinMap (GPIO 86 Reset only)...");
-    status = TlmmPinMap(&Ctx->PinReset, TLMM_TILE_WEST, TS_PIN_RESET);
     if (NT_SUCCESS(status)) status = TlmmPinMap(&Ctx->PinReset,TLMM_TILE_WEST, TS_PIN_RESET);
     if (!NT_SUCCESS(status)) return status;
 
@@ -330,6 +328,7 @@ static VOID TouchThread(PVOID Context)
     LogPrint("TD4376 SPI touch thread started\n");
     while (KeWaitForSingleObject(&Ctx->StopEvent, Executive, KernelMode, FALSE, &period) == STATUS_TIMEOUT) {
         UCHAR code = 0; ULONG len = 0;
+        BOOLEAN irqLow = TRUE;
         polls++;
         if (!irqLow && Ctx->ActiveMask == 0 && (polls % 25) != 0) continue;
         if (NT_SUCCESS(TcmReadMessage(Ctx, &code, payload, sizeof(payload), &len)) && code == TCM_REPORT_TOUCH && len > 0) {
