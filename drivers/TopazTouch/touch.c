@@ -61,12 +61,10 @@ NTSTATUS TouchVhfCreate(PDEVICE_CONTEXT Ctx)
     cfg.VersionNumber = 0x0001;
     cfg.EvtVhfAsyncOperationGetFeature = EvtVhfGetFeature;
     status = VhfCreate(&cfg, &Ctx->Vhf);
-    LogPrint("VhfCreate: %08x
-", status);
+    LogPrint("VhfCreate: %08x\n", status);
     if (!NT_SUCCESS(status)) return status;
     status = VhfStart(Ctx->Vhf);
-    LogPrint("VhfStart: %08x
-", status);
+    LogPrint("VhfStart: %08x\n", status);
     Ctx->VhfStarted = NT_SUCCESS(status);
     return status;
 }
@@ -165,8 +163,7 @@ static VOID TcmLoadHdlFirmware(PDEVICE_CONTEXT Ctx)
     st = ZwCreateFile(&h, GENERIC_READ | SYNCHRONIZE, &oa, &iosb, NULL, FILE_ATTRIBUTE_NORMAL,
                       FILE_SHARE_READ, FILE_OPEN, FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE, NULL, 0);
     if (!NT_SUCCESS(st)) {
-        LogPrint("HDL: open omnivision_hdl_firmware.img failed: %08x
-", st);
+        LogPrint("HDL: open omnivision_hdl_firmware.img failed: %08x\n", st);
         return;
     }
     fw = (UCHAR *)ExAllocatePool2(POOL_FLAG_NON_PAGED, 160000, TOPAZ_POOL_TAG);
@@ -174,13 +171,11 @@ static VOID TcmLoadHdlFirmware(PDEVICE_CONTEXT Ctx)
     st = ZwReadFile(h, NULL, NULL, NULL, &iosb, fw, 160000, NULL, NULL);
     ZwClose(h);
     if (!NT_SUCCESS(st) || iosb.Information < 0x19dc6) {
-        LogPrint("HDL: read fw failed: %08x bytes=%llu
-", st, (ULONGLONG)iosb.Information);
+        LogPrint("HDL: read fw failed: %08x bytes=%llu\n", st, (ULONGLONG)iosb.Information);
         ExFreePoolWithTag(fw, TOPAZ_POOL_TAG);
         return;
     }
-    LogPrint("HDL: loaded %llu bytes, downloading ROMBOOT_APP_CODE (102400 B)...
-", (ULONGLONG)iosb.Information);
+    LogPrint("HDL: loaded %llu bytes, downloading ROMBOOT_APP_CODE (102400 B)...\n", (ULONGLONG)iosb.Information);
 
     /* Section 1: ROMBOOT_APP_CODE at file offset 0x15c, size 0x19000 (102400), target addr 0x0 */
     {
@@ -194,8 +189,7 @@ static VOID TcmLoadHdlFirmware(PDEVICE_CONTEXT Ctx)
                 RtlCopyMemory(pkt + 2, fw + codeOff + off, chunk);
                 st = TcmSendCommand(Ctx, TCM_CMD_ROMBOOT_DOWNLOAD, pkt, 2 + chunk, &rcode, resp, sizeof(resp), &rlen);
                 if (!NT_SUCCESS(st)) {
-                    LogPrint("HDL: 0x45 failed at off=%x st=%08x rcode=%02x
-", off, st, rcode);
+                    LogPrint("HDL: 0x45 failed at off=%x st=%08x rcode=%02x\n", off, st, rcode);
                     break;
                 }
             }
@@ -203,14 +197,12 @@ static VOID TcmLoadHdlFirmware(PDEVICE_CONTEXT Ctx)
         }
     }
     st = TcmSendCommand(Ctx, TCM_CMD_ROMBOOT_RUN_BL, NULL, 0, &rcode, resp, sizeof(resp), &rlen);
-    LogPrint("HDL: 0x42 run_bl st=%08x rcode=%02x
-", st, rcode);
+    LogPrint("HDL: 0x42 run_bl st=%08x rcode=%02x\n", st, rcode);
     SleepMs(20);
 
     /* Section 2: APP_CONFIG at file offset 0x19180, size 0xc46 (3142) */
     st = TcmSendCommand(Ctx, TCM_CMD_DOWNLOAD_CONFIG, fw + 0x19180, 0xc46, &rcode, resp, sizeof(resp), &rlen);
-    LogPrint("HDL: 0x30 app_config st=%08x rcode=%02x
-", st, rcode);
+    LogPrint("HDL: 0x30 app_config st=%08x rcode=%02x\n", st, rcode);
     ExFreePoolWithTag(fw, TOPAZ_POOL_TAG);
 }
 
@@ -238,14 +230,12 @@ NTSTATUS TouchHwInit(PDEVICE_CONTEXT Ctx)
 
     GccEnableQup0Se2();
     status = GeniSpiInit(&Ctx->Bus, QUP0_SE2_BASE);
-    LogPrint("GeniSpiInit: %08x
-", status);
+    LogPrint("GeniSpiInit: %08x\n", status);
     if (!NT_SUCCESS(status)) return status;
 
     /* Probe first without reset (warm reboot from Android may keep firmware running) */
     status = TcmSendCommand(Ctx, TCM_CMD_IDENTIFY, NULL, 0, &rcode, resp, sizeof(resp), &rlen);
-    LogPrint("probe identify (no reset): st=%08x rcode=%02x len=%u mode=%02x
-", status, rcode, rlen, resp[1]);
+    LogPrint("probe identify (no reset): st=%08x rcode=%02x len=%u mode=%02x\n", status, rcode, rlen, resp[1]);
 
     if (!NT_SUCCESS(status) || resp[1] != 0x01) {
         TlmmSetOutput(&Ctx->PinReset, FALSE);
@@ -253,17 +243,14 @@ NTSTATUS TouchHwInit(PDEVICE_CONTEXT Ctx)
         TlmmSetOutput(&Ctx->PinReset, TRUE);
         SleepMs(50);
         TcmReadMessage(Ctx, &code, resp, sizeof(resp), &rlen);
-        LogPrint("after reset: code=%02x len=%u mode=%02x
-", code, rlen, resp[1]);
+        LogPrint("after reset: code=%02x len=%u mode=%02x\n", code, rlen, resp[1]);
         TcmLoadHdlFirmware(Ctx);
         status = TcmSendCommand(Ctx, TCM_CMD_IDENTIFY, NULL, 0, &rcode, resp, sizeof(resp), &rlen);
-        LogPrint("post-HDL identify: st=%08x rcode=%02x len=%u mode=%02x
-", status, rcode, rlen, resp[1]);
+        LogPrint("post-HDL identify: st=%08x rcode=%02x len=%u mode=%02x\n", status, rcode, rlen, resp[1]);
     }
 
     status = TcmSendCommand(Ctx, TCM_CMD_GET_APP_INFO, NULL, 0, &rcode, resp, sizeof(resp), &rlen);
-    LogPrint("get_app_info: st=%08x rcode=%02x len=%u
-", status, rcode, rlen);
+    LogPrint("get_app_info: st=%08x rcode=%02x len=%u\n", status, rcode, rlen);
     if (NT_SUCCESS(status) && rlen >= 16) {
         LogHex("app_info", resp, min(rlen, 32u));
     }
@@ -271,8 +258,7 @@ NTSTATUS TouchHwInit(PDEVICE_CONTEXT Ctx)
     {
         UCHAR rep = TCM_REPORT_TOUCH;
         status = TcmSendCommand(Ctx, TCM_CMD_ENABLE_REPORT, &rep, 1, &rcode, resp, sizeof(resp), &rlen);
-        LogPrint("enable touch report (0x11): st=%08x rcode=%02x
-", status, rcode);
+        LogPrint("enable touch report (0x11): st=%08x rcode=%02x\n", status, rcode);
     }
 
     Ctx->HwReady = TRUE;
@@ -354,8 +340,7 @@ static VOID TouchThread(PVOID Context)
     ULONG polls = 0;
     period.QuadPart = -10000LL * 4;
     ExSetTimerResolution(10000, TRUE);
-    LogPrint("TD4376 SPI touch thread started
-");
+    LogPrint("TD4376 SPI touch thread started\n");
     while (KeWaitForSingleObject(&Ctx->StopEvent, Executive, KernelMode, FALSE, &period) == STATUS_TIMEOUT) {
         UCHAR code = 0; ULONG len = 0;
         BOOLEAN irqLow = !TlmmGetInput(&Ctx->PinIrq);
