@@ -7,9 +7,7 @@
 
 #include "hw.h"
 
-#define TOPAZ_POOL_TAG 'zpoT'
-
-/* ---- Mapped I/O ---------------------------------------------------------- */
+#define TOPAZ_POOL_TAG 0x7A706F54
 
 typedef struct _MMIO_RANGE {
     PHYSICAL_ADDRESS Pa;
@@ -30,8 +28,6 @@ __forceinline VOID MmioWrite32(_In_ PMMIO_RANGE R, _In_ ULONG Off, _In_ ULONG Va
     WRITE_REGISTER_ULONG((volatile ULONG *)(R->Va + Off), Val);
 }
 
-/* ---- TLMM ---------------------------------------------------------------- */
-
 typedef struct _TLMM_PIN {
     ULONG      Pin;
     MMIO_RANGE Regs;
@@ -43,41 +39,31 @@ VOID     TlmmConfig(_In_ PTLMM_PIN P, _In_ ULONG Func, _In_ ULONG Pull, _In_ ULO
 VOID     TlmmSetOutput(_In_ PTLMM_PIN P, _In_ BOOLEAN High);
 BOOLEAN  TlmmGetInput(_In_ PTLMM_PIN P);
 
-/* ---- GENI I2C (FIFO mode, polled) ----------------------------------------- */
-
-typedef struct _GENI_I2C {
+typedef struct _GENI_SPI {
     MMIO_RANGE Se;
     ULONG      TxDepth;
     ULONG      Proto;
     ULONG      LastIrqStatus;
-} GENI_I2C, *PGENI_I2C;
+} GENI_SPI, *PGENI_SPI;
 
-NTSTATUS GeniI2cInit(_Inout_ PGENI_I2C Bus, _In_ ULONGLONG SeBase);
-VOID     GeniI2cDeinit(_Inout_ PGENI_I2C Bus);
-NTSTATUS GeniI2cWrite(_In_ PGENI_I2C Bus, _In_ UCHAR Addr, _In_reads_(Len) const UCHAR *Buf, _In_ ULONG Len, _In_ BOOLEAN Stop);
-NTSTATUS GeniI2cRead(_In_ PGENI_I2C Bus, _In_ UCHAR Addr, _Out_writes_(Len) UCHAR *Buf, _In_ ULONG Len);
-NTSTATUS GeniI2cReadReg(_In_ PGENI_I2C Bus, _In_ UCHAR Addr, _In_ UCHAR Reg, _Out_writes_(Len) UCHAR *Buf, _In_ ULONG Len);
-
-/* ---- GCC ----------------------------------------------------------------- */
+NTSTATUS GeniSpiInit(_Inout_ PGENI_SPI Bus, _In_ ULONGLONG SeBase);
+VOID     GeniSpiDeinit(_Inout_ PGENI_SPI Bus);
+NTSTATUS GeniSpiTransfer(_In_ PGENI_SPI Bus, _In_reads_opt_(Len) const UCHAR *TxBuf, _Out_writes_opt_(Len) UCHAR *RxBuf, _In_ ULONG Len, _In_ BOOLEAN KeepCs);
 
 NTSTATUS GccEnableQup0Se2(VOID);
-
-/* ---- Log file (C:\TopazTouch.log) ---------------------------------------- */
 
 VOID LogOpen(VOID);
 VOID LogClose(VOID);
 VOID LogPrint(_In_z_ _Printf_format_string_ PCSTR Fmt, ...);
 VOID LogHex(_In_z_ PCSTR Prefix, _In_reads_(Len) const UCHAR *Buf, _In_ ULONG Len);
 
-/* ---- Device -------------------------------------------------------------- */
-
 typedef struct _DEVICE_CONTEXT {
     WDFDEVICE    Device;
     VHFHANDLE    Vhf;
     BOOLEAN      VhfStarted;
 
-    GENI_I2C     Bus;
-    TLMM_PIN     PinSda, PinScl, PinIrq, PinReset, PinAvdd;
+    GENI_SPI     Bus;
+    TLMM_PIN     PinMiso, PinMosi, PinClk, PinCs, PinIrq, PinReset;
     BOOLEAN      HwReady;
 
     HANDLE       ThreadHandle;
@@ -87,7 +73,7 @@ typedef struct _DEVICE_CONTEXT {
     ULONG        LogicalMaxX, LogicalMaxY;
     ULONG        RawLogged;
     ULONG        MaxRawX, MaxRawY;
-    USHORT       ActiveMask;                     /* contact ids reported down last frame */
+    USHORT       ActiveMask;
     USHORT       LastX[TS_MAX_CONTACTS], LastY[TS_MAX_CONTACTS];
 } DEVICE_CONTEXT, *PDEVICE_CONTEXT;
 

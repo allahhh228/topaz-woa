@@ -1,15 +1,10 @@
-;
-; TopazTouch.inf - FocalTech touchscreen for Redmi Note 12 4G (topaz/tapas, SM6225)
-; Root-enumerated KMDF source driver, exposes a HID touch screen through VHF.
-;
-
 [Version]
 Signature   = "$WINDOWS NT$"
 Class       = System
 ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
 Provider    = %ProviderName%
 CatalogFile = TopazTouch.cat
-DriverVer   = ; set by stampinf
+DriverVer   =
 PnpLockdown = 1
 
 [DestinationDirs]
@@ -44,9 +39,9 @@ AddService = TopazTouch, 0x00000002, TopazTouch_Service
 
 [TopazTouch_Service]
 DisplayName   = %ServiceName%
-ServiceType   = 1               ; SERVICE_KERNEL_DRIVER
-StartType     = 3               ; SERVICE_DEMAND_START
-ErrorControl  = 1               ; SERVICE_ERROR_NORMAL
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
 ServiceBinary = %13%\TopazTouch.sys
 
 [TopazTouch_Device.NT.Wdf]
@@ -56,8 +51,8 @@ KmdfService = TopazTouch, TopazTouch_WdfSection
 KmdfLibraryVersion = $KMDFVERSION$
 
 [Strings]
-ProviderName     = "topaz-woa"
-ManufacturerName = "topaz-woa"
+ProviderName     = "creek-woa"
+ManufacturerName = "creek-woa"
 DiskName         = "TopazTouch Installation Disk"
-DeviceDesc       = "FocalTech Touch Screen (Redmi Note 12 4G)"
+DeviceDesc       = "Omnivision TD4376 SPI Touch Screen (Redmi 15 4G)"
 ServiceName      = "TopazTouch"
