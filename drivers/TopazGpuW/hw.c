@@ -16,7 +16,7 @@
 #define SMMU_BASE           0x059A0000ULL
 #define SMMU_SIZE           0x10000
 #define SMMU_CB0            0x8000          /* 4 KB pages x 8: context banks start at +0x8000 */
-#define ZAP_REGION          0x55B15000ULL
+#define ZAP_REGION          0x55A15000ULL
 #define ZAP_REGION_SIZE     0x2000
 #define GPU_PAS_ID          13
 
