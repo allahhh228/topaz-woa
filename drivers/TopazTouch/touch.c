@@ -212,7 +212,7 @@ NTSTATUS TouchHwInit(PDEVICE_CONTEXT Ctx)
     UCHAR resp[128] = {0}, code = 0, rcode = 0;
     ULONG rlen = 0;
 
-    if (NT_SUCCESS(status)) status = TlmmPinMap(&Ctx->PinReset,TLMM_TILE_WEST, TS_PIN_RESET);
+    status = TlmmPinMap(&Ctx->PinReset, TLMM_TILE_WEST, TS_PIN_RESET);
     if (!NT_SUCCESS(status)) return status;
 
     TlmmSetOutput(&Ctx->PinReset, TRUE);
