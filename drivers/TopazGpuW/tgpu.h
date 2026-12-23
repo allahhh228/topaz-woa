@@ -143,7 +143,7 @@ VOID     EngKickScanout(VOID);
 /* ---- disp.c ---- */
 #define TGPU_FB_PA          0x5C000000ULL      /* UEFI GOP framebuffer, 1080x2400 XRGB8888 */
 #define TGPU_FB_WIDTH       1080
-#define TGPU_FB_HEIGHT      2400
+#define TGPU_FB_HEIGHT      2340
 #define TGPU_FB_PITCH       (TGPU_FB_WIDTH * 4)
 
 NTSTATUS DispStart(PDXGKRNL_INTERFACE Dxgk);

@@ -19,9 +19,9 @@ static const GUID g_BrightnessGuid = { 0xFDE5BBA4, 0xB3F9, 0x46FB, { 0xBD, 0xAA,
 
 /* panel timing (stock DT, m7 38 0c 0a): h fp/pw/bp 120/28/120, v fp/pw/bp 20/2/10, 60 Hz */
 #define H_ACTIVE    1080
-#define V_ACTIVE    2400
-#define H_TOTAL     (1080 + 120 + 28 + 120)
-#define V_TOTAL     (2400 + 20 + 2 + 10)
+#define V_ACTIVE    2340
+#define H_TOTAL     (1080 + 68 + 4 + 108)
+#define V_TOTAL     (2340 + 10 + 4 + 24)
 #define REFRESH     60
 
 static PDXGKRNL_INTERFACE g_Dxgk;
@@ -633,11 +633,11 @@ static VOID BuildEdid(UCHAR *e)
     static const UCHAR header[8] = { 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00 };
     static const UCHAR chroma[10] = { 0xEE, 0x91, 0xA3, 0x54, 0x4C, 0x99, 0x26, 0x0F, 0x50, 0x54 };
     static const char name[13] = { 'T','o','p','a','z',' ','P','a','n','e','l','\n',' ' };
-    const ULONG hActive = 1080, hFp = 120, hSync = 28, hBp = 120;
-    const ULONG vActive = 2400, vFp = 20, vSync = 2, vBp = 10;
+    const ULONG hActive = 1080, hFp = 68, hSync = 4, hBp = 108;
+    const ULONG vActive = 2340, vFp = 10, vSync = 4, vBp = 24;
     const ULONG hBlank = hFp + hSync + hBp, vBlank = vFp + vSync + vBp;
     const ULONG clk10k = (hActive + hBlank) * (vActive + vBlank) * 60 / 10000;
-    const ULONG wMm = 70, hMm = 155;
+    const ULONG wMm = 74, hMm = 159;
     UCHAR *d;
     ULONG i, sum = 0;
 
