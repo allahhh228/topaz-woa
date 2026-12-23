@@ -212,7 +212,8 @@ NTSTATUS TouchHwInit(PDEVICE_CONTEXT Ctx)
     UCHAR resp[128] = {0}, code = 0, rcode = 0;
     ULONG rlen = 0;
 
-    status = TlmmPinMap(&Ctx->PinMiso, TLMM_TILE_WEST, TS_PIN_SPI_MISO);
+    LogPrint("STEP 1: TlmmPinMap...
+"); status = TlmmPinMap(&Ctx->PinMiso, TLMM_TILE_WEST, TS_PIN_SPI_MISO);
     if (NT_SUCCESS(status)) status = TlmmPinMap(&Ctx->PinMosi, TLMM_TILE_WEST, TS_PIN_SPI_MOSI);
     if (NT_SUCCESS(status)) status = TlmmPinMap(&Ctx->PinClk,  TLMM_TILE_WEST, TS_PIN_SPI_CLK);
     if (NT_SUCCESS(status)) status = TlmmPinMap(&Ctx->PinCs,   TLMM_TILE_WEST, TS_PIN_SPI_CS);
@@ -228,7 +229,9 @@ NTSTATUS TouchHwInit(PDEVICE_CONTEXT Ctx)
     TlmmSetOutput(&Ctx->PinReset, TRUE);
     TlmmConfig(&Ctx->PinReset, 0,              TLMM_PULL_UP,   8, TRUE);
 
-    GccEnableQup0Se2();
+    LogPrint("STEP 2: GccEnableQup0Se2...
+"); GccEnableQup0Se2(); LogPrint("STEP 3: GeniSpiInit...
+");
     status = GeniSpiInit(&Ctx->Bus, QUP0_SE2_BASE);
     LogPrint("GeniSpiInit: %08x\n", status);
     if (!NT_SUCCESS(status)) return status;
