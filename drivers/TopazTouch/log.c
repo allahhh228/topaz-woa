@@ -46,7 +46,7 @@ static VOID LogWrite(PCSTR Text, SIZE_T Len)
         return;
     }
     KeWaitForSingleObject(&g_LogLock, Executive, KernelMode, FALSE, NULL);
-    ZwWriteFile(g_LogFile, NULL, NULL, NULL, &iosb, (PVOID)Text, (ULONG)Len, NULL, NULL); ZwFlushBuffersFile(g_LogFile, &iosb);
+    ZwWriteFile(g_LogFile, NULL, NULL, NULL, &iosb, (PVOID)Text, (ULONG)Len, NULL, NULL);
     KeReleaseMutex(&g_LogLock, FALSE);
 }
 
