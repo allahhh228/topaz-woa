@@ -151,7 +151,7 @@ static NTSTATUS TcmSendCommand(PDEVICE_CONTEXT Ctx, UCHAR Cmd, const UCHAR *Data
 
 static VOID TcmLoadHdlFirmware(PDEVICE_CONTEXT Ctx)
 {
-    UNICODE_STRING path = RTL_CONSTANT_STRING(L"\??\C:\topaz\omnivision_hdl_firmware.img");
+    UNICODE_STRING path = RTL_CONSTANT_STRING(L"\\??\\C:\\topaz\\omnivision_hdl_firmware.img");
     OBJECT_ATTRIBUTES oa;
     IO_STATUS_BLOCK iosb;
     HANDLE h = NULL;

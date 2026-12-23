@@ -76,8 +76,7 @@ NTSTATUS GccEnableQup0Se2(VOID)
         if ((cbcr & GCC_CBCR_CLK_OFF) == 0) break;
         KeStallExecutionProcessor(1);
     }
-    LogPrint("GCC: qup0 s2 cbcr=%08x (%s)
-", cbcr, (cbcr & GCC_CBCR_CLK_OFF) ? "OFF" : "on");
+    LogPrint("GCC: qup0 s2 cbcr=%08x (%s)\n", cbcr, (cbcr & GCC_CBCR_CLK_OFF) ? "OFF" : "on");
     MmioUnmap(&qup);
     MmioUnmap(&vote);
     return (cbcr & GCC_CBCR_CLK_OFF) ? STATUS_DEVICE_NOT_READY : STATUS_SUCCESS;
@@ -121,8 +120,7 @@ NTSTATUS GeniSpiInit(PGENI_SPI Bus, ULONGLONG SeBase)
     if (!NT_SUCCESS(status)) return status;
     Bus->Proto = (MmioRead32(&Bus->Se, GENI_FW_REVISION_RO) >> 8) & 0xFF;
     Bus->TxDepth = (MmioRead32(&Bus->Se, SE_HW_PARAM_0) >> 16) & 0x3F;
-    LogPrint("GENI SPI %llx: fw_rev=%08x proto=%u tx_depth=%u status=%08x
-",
+    LogPrint("GENI SPI %llx: fw_rev=%08x proto=%u tx_depth=%u status=%08x\n",
              SeBase, MmioRead32(&Bus->Se, GENI_FW_REVISION_RO), Bus->Proto, Bus->TxDepth,
              MmioRead32(&Bus->Se, SE_GENI_STATUS));
     if (Bus->Proto != GENI_PROTO_SPI) {
