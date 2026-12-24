@@ -1,0 +1,64 @@
+;
+; CreekOtg.inf
+; Windows 11 ARM64 KMDF driver for Redmi 15 4G (creek / Qualcomm SM6225 Khaje)
+; USB Host / OTG runtime controller (SC6601, SC660x TCPC, FSA4480, GPIO 66, QUSB2)
+;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %ManufacturerName%
+CatalogFile = CreekOtg.cat
+DriverVer   = 12/24/2026,1.0.0.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+CreekOtg.sys = 1,,
+
+;*****************************************
+; Install Section
+;*****************************************
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTARM64
+
+[Standard.NTARM64]
+%CreekOtg.DeviceDesc% = CreekOtg_Device, Root\CreekOtg
+
+[CreekOtg_Device.NT]
+CopyFiles = Drivers_Dir
+
+[Drivers_Dir]
+CreekOtg.sys
+
+;-------------- Service installation
+[CreekOtg_Device.NT.Services]
+AddService = CreekOtg,%SPSVCINST_ASSOCSERVICE%, CreekOtg_Service_Inst
+
+[CreekOtg_Service_Inst]
+DisplayName    = %CreekOtg.SVCDESC%
+ServiceType    = 1               ; SERVICE_KERNEL_DRIVER
+StartType      = 3               ; SERVICE_DEMAND_START
+ErrorControl   = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %13%\CreekOtg.sys
+
+;-------------- WDF section
+[CreekOtg_Device.NT.Wdf]
+KmdfService = CreekOtg, CreekOtg_wdfsect
+
+[CreekOtg_wdfsect]
+KmdfLibraryVersion = $KMDFVERSION$
+
+[Strings]
+SPSVCINST_ASSOCSERVICE = 0x00000002
+ManufacturerName       = "Creek Windows ARM64 Project"
+DiskName               = "CreekOtg Installation Disk"
+CreekOtg.DeviceDesc    = "Redmi 15 4G USB OTG & Type-C Controller"
+CreekOtg.SVCDESC       = "CreekOtg KMDF Service"
