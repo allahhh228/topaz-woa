@@ -18,6 +18,8 @@ jobs:
 
       - name: Build drivers (ARM64 Release)
         run: |
+          msbuild drivers\CreekTouch\CreekTouch.vcxproj /p:Configuration=Release /p:Platform=ARM64 /p:ApiValidator_Enable=false /m /v:minimal
+          if ($LASTEXITCODE) { throw "CreekTouch build failed" }
           msbuild drivers\TopazTouch\TopazTouch.vcxproj /p:Configuration=Release /p:Platform=ARM64 /p:ApiValidator_Enable=false /m /v:minimal
           if ($LASTEXITCODE) { throw "TopazTouch build failed" }
           msbuild drivers\TopazBattery\TopazBattery.vcxproj /p:Configuration=Release /p:Platform=ARM64 /p:ApiValidator_Enable=false /m /v:minimal
@@ -82,7 +84,7 @@ jobs:
           # Windows on the phone boots with its clock at 2022: keep the cert valid from 2015
           $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=topaz-woa test signing" -CertStoreLocation Cert:\CurrentUser\My -NotBefore (Get-Date "2015-01-01") -NotAfter (Get-Date "2045-01-01")
 
-          foreach ($name in @("TopazTouch", "TopazBattery", "TopazDisplay", "TopazButtons", "TopazModem", "TopazWifi", "TopazCpu", "TopazRpm", "TopazBacklight", "TopazGpu", "TopazGpuW", "TopazAudio", "TopazSpeaker")) {
+          foreach ($name in @("CreekTouch", "TopazTouch", "TopazBattery", "TopazDisplay", "TopazButtons", "TopazModem", "TopazWifi", "TopazCpu", "TopazRpm", "TopazBacklight", "TopazGpu", "TopazGpuW", "TopazAudio", "TopazSpeaker")) {
             $out = "out\$name"
             New-Item -ItemType Directory -Force $out | Out-Null
             Copy-Item "drivers\$name\ARM64\Release\$name.sys" $out
@@ -100,6 +102,11 @@ jobs:
             if ($devcon) { Copy-Item $devcon.FullName $out } else { Write-Warning "devcon arm64 not found" }
             Get-ChildItem $out | Select-Object Name, Length | Format-Table -AutoSize
           }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CreekTouch-arm64
+          path: out/CreekTouch
 
       - uses: actions/upload-artifact@v4
         with:

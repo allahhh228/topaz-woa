@@ -1,0 +1,88 @@
+;
+; CreekTouch.inf
+;
+; Touchscreen driver for Redmi 15 4G (creek, SM6225): Synaptics/Omnivision TCM
+; (TD4376) over QUPv3 SPI, exposed to Windows through the Virtual HID Framework.
+;
+; Install on the phone (test signing on):
+;   pnputil /add-driver CreekTouch.inf /install
+;   devcon install CreekTouch.inf Root\CreekTouch        (or Root\TopazTouch)
+;
+; Log:      C:\CreekTouch.log
+; Firmware: C:\topaz\omnivision_hdl_firmware.img
+;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider    = %ManufacturerName%
+CatalogFile = CreekTouch.cat
+DriverVer   = 12/24/2026,1.0.0.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 12
+CreekTouch_Files_Driver = 12
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+CreekTouch.sys = 1,,
+
+;*****************************************
+; Manufacturer / models
+;*****************************************
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTarm64
+
+[Standard.NTarm64]
+%CreekTouch.DeviceDesc% = CreekTouch_Device, Root\CreekTouch
+%CreekTouch.DeviceDesc% = CreekTouch_Device, Root\TopazTouch
+
+;*****************************************
+; Install
+;*****************************************
+
+[CreekTouch_Device.NT]
+CopyFiles = CreekTouch_Files_Driver
+
+[CreekTouch_Files_Driver]
+CreekTouch.sys
+
+;*****************************************
+; Service
+;*****************************************
+
+[CreekTouch_Device.NT.Services]
+AddService = CreekTouch, 0x00000002, CreekTouch_Service_Inst
+
+[CreekTouch_Service_Inst]
+DisplayName    = %CreekTouch.SVCDESC%
+ServiceType    = 1                  ; SERVICE_KERNEL_DRIVER
+StartType      = 3                  ; SERVICE_DEMAND_START
+ErrorControl   = 1                  ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %12%\CreekTouch.sys
+
+;*****************************************
+; KMDF
+;*****************************************
+
+[CreekTouch_Device.NT.Wdf]
+KmdfService = CreekTouch, CreekTouch_wdfsect
+
+[CreekTouch_wdfsect]
+KmdfLibraryVersion = 1.33
+
+;*****************************************
+; Strings
+;*****************************************
+
+[Strings]
+SPSVCINST_ASSOCSERVICE = 0x00000002
+ManufacturerName       = "CreekTouch"
+DiskName               = "CreekTouch Installation Disk"
+CreekTouch.DeviceDesc  = "Redmi 15 4G Touchscreen (Synaptics TCM SPI)"
+CreekTouch.SVCDESC     = "CreekTouch Touchscreen Service"
