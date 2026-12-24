@@ -61,6 +61,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="driver.c" />
+    <ClCompile Include="i2c.c" />
+    <ClCompile Include="otg.c" />
     <ClCompile Include="log.c" />
   </ItemGroup>
   <ItemGroup>
